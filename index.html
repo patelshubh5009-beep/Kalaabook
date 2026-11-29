@@ -2668,7 +2668,11 @@ async function artist(e){e.preventDefault();if(!af.reportValidity())return;const
  for(let i=0;i<blobs.length;i++){
  btn.textContent='Uploading photo '+(i+1)+' of '+blobs.length+'…';const path='artists/new-'+group+'/portfolio-'+i+'.jpg';
  const r=await fetch(base+'/storage/v1/object/artist-photos/'+path,{method:'POST',headers:{apikey:key,'Content-Type':'image/jpeg','x-upsert':'false'},body:blobs[i]});
- if(!r.ok)throw Error('Photo upload failed. The application has not been submitted. Please try again.');photos.push(base+'/storage/v1/object/public/artist-photos/'+path);
+ if(!r.ok){
+const responseBody=await r.text();
+console.error('Portfolio Storage upload failed',{status:r.status,statusText:r.statusText,body:responseBody});
+throw Error('Photo upload failed ('+r.status+'). The application has not been submitted. Check the browser console for details.');
+};photos.push(base+'/storage/v1/object/public/artist-photos/'+path);
  }
  const first=services[0];const category= /Nail/i.test(first)?'Nail Art':/Mehendi/i.test(first)?'Mehendi':/Makeup/i.test(first)?'Makeup':/Hair/i.test(first)?'Hair':/Men/i.test(first)?'Grooming':/Kids/i.test(first)?'Kids':'Other';
  const mode=val('artist-service-type'),work=/both/i.test(mode)?'Both':/home/i.test(mode)?'At the client\'s home':'At my salon or studio';
